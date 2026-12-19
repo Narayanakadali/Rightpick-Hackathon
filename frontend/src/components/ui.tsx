@@ -40,7 +40,7 @@ export function CardBody({ children, className }: { children: ReactNode; classNa
 }
 
 const TONES = {
-  neutral: "border-line bg-white/[0.03] text-muted",
+  neutral: "border-line bg-ink/[0.04] text-muted",
   blue: "border-accent/30 bg-accent/10 text-accent",
   violet: "border-violet/30 bg-violet/10 text-violet",
   green: "border-ok/30 bg-ok/10 text-ok",
@@ -71,7 +71,7 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 export function FactorBar({ value, max = 10, tone = "blue" }: { value: number; max?: number; tone?: "blue" | "violet" }) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink/[0.08]">
       <div className={cn("h-full rounded-full", tone === "blue" ? "bg-accent" : "bg-violet")} style={{ width: `${pct}%` }} />
     </div>
   );
@@ -82,5 +82,5 @@ export function levelTone(level?: string): Tone {
 }
 
 export function Spinner() {
-  return <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/20 border-t-white" />;
+  return <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current/20 border-t-current" />;
 }

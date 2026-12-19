@@ -72,7 +72,7 @@ export default function Landing() {
             <Link href="/playground" className="rounded-lg bg-gradient-to-r from-accent to-violet px-5 py-3 text-[14px] font-semibold text-white hover:opacity-90">
               Try it live →
             </Link>
-            <a href="#problem" className="rounded-lg border border-line px-5 py-3 text-[14px] font-medium text-ink hover:bg-white/5">
+            <a href="#problem" className="rounded-lg border border-line px-5 py-3 text-[14px] font-medium text-ink hover:bg-ink/5">
               Read the idea ↓
             </a>
           </div>
@@ -159,7 +159,7 @@ export default function Landing() {
       {/* 5. EVALUATOR 1 */}
       <Section id="evaluator-1" n="04" kicker="Evaluator 1 · Task Analyst" alt
         title={<>Complexity comes from what a task <i>demands</i> — never from its length.</>}
-        lead="Gemini 4 Hydrogen (fallback: GPT-OSS 120B) reads the task and rates six factors from 0 to 10 using a fixed, anchored rubric. Word count, prompt length and character count are never used: a one-line proof can score far higher than a long text to reformat.">
+        lead="GPT-OSS 120B on Groq (fallbacks: Gemini 4 Hydrogen, Gemini Flash-Lite) reads the task and rates six factors from 0 to 10 using a fixed, anchored rubric. Word count, prompt length and character count are never used: a one-line proof can score far higher than a long text to reformat.">
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {FACTORS.map(([f, d, r]) => (
             <Box key={f}>
@@ -218,7 +218,7 @@ export default function Landing() {
             <p className="mt-2 text-[13.5px] text-muted">Frontier prices for a simple task. Works, but wastes money.</p>
           </div>
         </div>
-        <p className="mt-6 text-[13.5px] text-muted">Code first runs a fit check: it compares each model&apos;s capability ratings with Evaluator 1&apos;s six factor ratings and marks the cheapest model that meets every requirement as the default. Evaluator 2 can only recommend something more expensive by stating a concrete reason — otherwise the default is used. It also names two alternatives, preferably from other providers. That keeps simple tasks on cheap models and stops any evaluator from favouring itself.</p>
+        <p className="mt-6 text-[13.5px] text-muted">Code first runs a fit check: it compares each model&apos;s capability ratings with Evaluator 1&apos;s six ratings and tells Evaluator 2 which model is the cheapest that meets them all. Evaluator 2 then makes its own choice, explains why it fits this task and why the cost is justified, and names two alternatives. Code only steps in if the pick does not exist or is too weak for the task — and says so.</p>
       </Section>
 
       {/* 8. RELIABILITY */}
@@ -227,7 +227,7 @@ export default function Landing() {
         <div className="grid gap-3 md:grid-cols-2">
           {[
             ["Verified choice", "Evaluator 2 can only recommend models from the verified catalogue (or the ones you have), that fit the context window and your cost limit."],
-            ["Unexplained upgrades rejected", "Recommending a pricier model than needed requires a reason; otherwise the cheapest qualifying model is recommended."],
+            ["Safety check", "If Evaluator 2 picks a model too weak for the task while a capable one exists, the capable one is recommended — and the change is labelled."],
             ["Evaluator fallbacks", "Each evaluator has backup models from another provider, with automatic retry on rate limits."],
             ["Honest gaps", "If no model meets every requirement, RightPick says so and shows the exact capability shortfall."],
           ].map(([t, b]) => (
@@ -286,7 +286,7 @@ export default function Landing() {
       <Section id="api" n="10" kicker="For developers" alt title="Drop-in API. One endpoint."
         lead="Send a task, get the best model, two alternatives, the complexity score and the full reasoning. Pass allowed_models to choose only among the models you have.">
         <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-          <pre className="overflow-x-auto rounded-xl border border-line bg-[#05080f] p-5 font-mono text-[12.5px] leading-relaxed text-ink">
+          <pre className="overflow-x-auto rounded-xl border border-line bg-panel2 p-5 font-mono text-[12.5px] leading-relaxed text-ink">
 {`curl -X POST ${API_URL}/v1/recommend \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -313,6 +313,32 @@ export default function Landing() {
         <p className="mt-6 text-[13px] text-muted">Stack: FastAPI on Render · Next.js on Vercel · Supabase request logs · Gemini and Groq APIs.</p>
       </Section>
 
+      {/* 11b. PHASE 2 */}
+      <Section id="phase-2" n="11" kicker="Roadmap" title="What comes next: Phase 2."
+        lead="The MVP answers “which model should I use?”. Phase 2 makes RightPick run the task too — and prove the savings with measured numbers.">
+        <div className="relative grid gap-4 md:grid-cols-3">
+          {[
+            ["Now · MVP", "Recommend", ["Evaluator 1 scores complexity", "Evaluator 2 recommends best model + 2 alternatives", "Open catalogue or only your models", "Estimated cost vs baseline"], true],
+            ["Phase 2", "Execute & measure", ["Run the task on the chosen model", "Automatic fallback to the runner-up", "Provider-reported tokens and actual cost", "Baseline actually executed for comparison"], false],
+            ["Phase 2+", "Prove & learn", ["Quality scoring against the baseline", "Learn from logged outcomes (Supabase)", "Tune model ratings and calibration", "Per-team budgets and model policies"], false],
+          ].map(([tag, title, items, now]) => (
+            <div key={tag as string} className={`rounded-xl border p-5 ${now ? "border-violet/40 bg-violet/[0.07]" : "border-line bg-panel"}`}>
+              <div className={`font-mono text-[11.5px] ${now ? "text-violet" : "text-accent"}`}>{tag as string}</div>
+              <div className="mt-1 text-[17px] font-semibold text-ink">{title as string}</div>
+              <ul className="mt-3 space-y-1.5 text-[13px] text-muted">
+                {(items as string[]).map((i) => (
+                  <li key={i} className="flex gap-2"><span className={now ? "text-ok" : "text-muted"}>{now ? "✓" : "○"}</span>{i}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 rounded-lg border border-warn/30 bg-warn/[0.07] px-4 py-3 text-[13px] text-ink">
+          <b>Current evaluator setup:</b> Google&apos;s free Gemini tier is over its limits, so both evaluators run on Groq —
+          GPT-OSS 120B analyses, GPT-OSS 20B selects (separate rate limits). Gemini stays configured as a fallback.
+        </div>
+      </Section>
+
       {/* 12. CTA */}
       <section className="flex min-h-[70vh] items-center">
         <div className="mx-auto w-full max-w-6xl px-5 py-24 text-center">
@@ -324,7 +350,7 @@ export default function Landing() {
             <Link href="/playground" className="rounded-lg bg-gradient-to-r from-accent to-violet px-6 py-3 text-[14px] font-semibold text-white hover:opacity-90">
               Open the playground →
             </Link>
-            <Link href="/how-it-works" className="rounded-lg border border-line px-6 py-3 text-[14px] font-medium text-ink hover:bg-white/5">
+            <Link href="/how-it-works" className="rounded-lg border border-line px-6 py-3 text-[14px] font-medium text-ink hover:bg-ink/5">
               Full method details
             </Link>
           </div>

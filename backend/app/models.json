@@ -16,20 +16,20 @@
       "role": "Evaluator 1 \u2014 Task Analyst: understands the task, rates complexity, gives the score",
       "candidates": [
         {
-          "id": "gemini-4-hydrogen",
-          "name": "Gemini 4 Hydrogen",
-          "provider": "google",
-          "input_price": 1.5,
-          "output_price": 7.5,
-          "free_tier": true,
-          "max_output_tokens": 8000
-        },
-        {
           "id": "openai/gpt-oss-120b",
           "name": "GPT-OSS 120B (Groq)",
           "provider": "groq",
           "input_price": 0.15,
           "output_price": 0.6,
+          "free_tier": true,
+          "max_output_tokens": 4000
+        },
+        {
+          "id": "gemini-4-hydrogen",
+          "name": "Gemini 4 Hydrogen",
+          "provider": "google",
+          "input_price": 1.5,
+          "output_price": 7.5,
           "free_tier": true,
           "max_output_tokens": 8000
         },
@@ -75,7 +75,8 @@
           "max_output_tokens": 6000
         }
       ]
-    }
+    },
+    "note": "Google's free Gemini tier was over its limits during the build, so both evaluators run on Groq first (different models, separate rate limits); Gemini remains as fallback."
   },
   "baseline_model": "gpt-6.3-astra",
   "models": [

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ModelPicker } from "@/components/ModelPicker";
 import { Evaluator1Panel } from "@/components/Pipeline";
-import { RecommendCostPanel, RecommendationPanel } from "@/components/Recommendation";
+import { Evaluator2Details, RecommendCostPanel, RecommendSummary } from "@/components/Recommendation";
 import { Badge, Card, CardBody, Spinner, cn } from "@/components/ui";
 import type { ApiError, RecommendResult } from "@/lib/api";
 import { callRecommend } from "@/lib/api";
@@ -51,6 +51,15 @@ export default function PlaygroundPage() {
           model plus two suitable alternatives — strong enough to do the job, not stronger than needed.
         </p>
       </section>
+
+      <div className="flex gap-3 rounded-lg border border-warn/30 bg-warn/[0.07] px-4 py-3 text-[12.5px] leading-relaxed text-ink">
+        <span className="text-warn">ⓘ</span>
+        <div>
+          <b>Evaluator status:</b> Google&apos;s free Gemini tier is currently over its limits (high demand / quota), so both
+          evaluators run on Groq: <b>Evaluator 1 = GPT-OSS 120B</b>, <b>Evaluator 2 = GPT-OSS 20B</b> — two different models with
+          separate rate limits. Gemini stays configured as a fallback. Each result shows which model actually ran.
+        </div>
+      </div>
 
       <Card>
         <CardBody className="space-y-3">
@@ -157,8 +166,9 @@ export default function PlaygroundPage() {
             {r.decision_latency_ms !== undefined && <span className="ml-2 font-mono">{(r.decision_latency_ms / 1000).toFixed(1)} s</span>}
             {r.logged && <Badge tone="blue">logged to Supabase</Badge>}
           </div>
+          {r.evaluator_1 && r.evaluator_2 && <RecommendSummary res={r} />}
           {r.evaluator_1 && <Evaluator1Panel e1={r.evaluator_1} />}
-          {r.evaluator_2 && <RecommendationPanel r={r.evaluator_2} />}
+          {r.evaluator_2 && <Evaluator2Details r={r.evaluator_2} />}
           {r.cost && r.evaluator_1 && r.evaluator_2 && <RecommendCostPanel res={r} />}
         </div>
       )}

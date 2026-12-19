@@ -1,9 +1,10 @@
+import { ModelMap } from "@/components/ModelMap";
 import { Badge, Card, CardBody, CardHeader } from "@/components/ui";
 
 const STEPS = [
   { n: "1", title: "Task received", who: "RightPick API",
     body: "A developer app (or this dashboard) sends the task to POST /v1/recommend, optionally with the list of models it has." },
-  { n: "2", title: "Evaluator 1 — Task Analyst", who: "Gemini 4 Hydrogen · fallbacks GPT-OSS 120B, Gemini Flash-Lite",
+  { n: "2", title: "Evaluator 1 — Task Analyst", who: "GPT-OSS 120B (Groq) · fallbacks Gemini 4 Hydrogen, Gemini Flash-Lite",
     body: "Understands what is really being asked, picks the domain, splits compound tasks into subtasks, rates six complexity factors on a fixed rubric and gives a 0–100 complexity score. It never performs the task." },
   { n: "3", title: "Fit check (code)", who: "Deterministic",
     body: "Compares Evaluator 1's ratings with every model's capability ratings and marks the cheapest model that meets every requirement as the default." },
@@ -121,8 +122,8 @@ export default function HowItWorks() {
           />
           <CardBody className="overflow-x-auto">
             <p className="mb-3 text-[12.5px] text-muted">
-              Weights depend on the domain and each row sums to 1. Evaluator 1 gives the score; the backend recomputes it from the
-              ratings and flags it if the two differ by more than 10.
+              Weights depend on the domain and each row sums to 1 — darker cells matter more. Evaluator 1 gives the score; the
+              backend recomputes it from the ratings and flags it if the two differ by more than 10.
             </p>
             <table className="w-full min-w-[560px] font-mono text-[12px] tabular-nums">
               <thead className="text-left text-muted">
@@ -140,8 +141,13 @@ export default function HowItWorks() {
                   <tr key={d} className="border-b border-line last:border-0">
                     <td className="py-1.5 pr-2 font-sans text-ink">{d}</td>
                     {w.map((v, i) => (
-                      <td key={KEYS[i]} className={`py-1.5 pr-2 text-right ${v === Math.max(...w) ? "text-accent" : "text-muted"}`}>
-                        {v.toFixed(2)}
+                      <td key={KEYS[i]} className="py-1 pr-1 text-right" title={`${d} · weight ${v.toFixed(2)}`}>
+                        <span
+                          className="inline-block w-full rounded px-1.5 py-1 text-ink"
+                          style={{ background: `color-mix(in oklab, var(--accent) ${Math.round((v / 0.4) * 55)}%, transparent)` }}
+                        >
+                          {v.toFixed(2)}
+                        </span>
                       </td>
                     ))}
                   </tr>
@@ -167,6 +173,26 @@ export default function HowItWorks() {
                 ))}
               </tbody>
             </table>
+            <div className="mt-3" aria-label="Contribution of each factor to the score">
+              <div className="flex h-4 w-full overflow-hidden rounded bg-ink/[0.07]">
+                {FACTORS.map(([f], i) => {
+                  const c = (MATH[i] * EX[i]) / 10 * 100;
+                  return c > 0 ? (
+                    <div
+                      key={f}
+                      title={`${f}: +${c.toFixed(1)}`}
+                      className="h-full border-r-2 border-panel last:border-r-0"
+                      style={{ width: `${c}%`, background: `color-mix(in oklab, var(--accent) ${40 + i * 10}%, var(--violet))` }}
+                    />
+                  ) : null;
+                })}
+              </div>
+              <div className="mt-1 flex justify-between text-[10.5px] text-muted">
+                <span>0</span>
+                <span>score out of 100 · each segment = one factor&apos;s contribution (hover)</span>
+                <span>100</span>
+              </div>
+            </div>
             <div className="mt-3 flex items-center justify-between rounded-lg border border-line bg-panel2 px-3 py-2">
               <span className="text-[13px] text-muted">Complexity score</span>
               <span className="font-mono text-xl font-semibold text-ink">{EX_SCORE.toFixed(1)}</span>
@@ -200,9 +226,9 @@ export default function HowItWorks() {
               prices and the estimated cost for this task. It may disagree with Evaluator 1&apos;s suggested tier, but must say why.
             </p>
             <p>
-              <span className="text-ink">Fit check:</span> code compares each model&apos;s capability ratings with Evaluator 1&apos;s factor
-              ratings and marks the cheapest model meeting every requirement as the default. Choosing anything pricier needs a
-              stated reason, otherwise the default is used — so no evaluator can quietly favour itself or the strongest model.
+              <span className="text-ink">Fit check:</span> code compares each model&apos;s capability ratings with Evaluator 1&apos;s
+              ratings and tells Evaluator 2 which model is the cheapest that meets them all. That is information, not an order:
+              Evaluator 2 makes the choice and explains it. Code only steps in if the pick does not exist or is too weak for the task.
             </p>
           </CardBody>
         </Card>
@@ -234,6 +260,76 @@ export default function HowItWorks() {
           </CardBody>
         </Card>
       </div>
+
+      {/* Model map */}
+      <Card>
+        <CardHeader
+          step="Catalogue"
+          title="Capability vs price: the trade-off RightPick navigates"
+          subtitle="Each point is a model in the catalogue. Higher = more capable, right = more expensive (log scale). The goal is to stay as far left as the task allows."
+        />
+        <CardBody>
+          <ModelMap />
+          <p className="mt-2 text-[11.5px] text-muted">Capability = average of the six capability ratings (RightPick assumptions). Prices are verified list prices.</p>
+        </CardBody>
+      </Card>
+
+      {/* Bands */}
+      <Card>
+        <CardHeader
+          step="Illustration"
+          title="How difficulty usually maps to models"
+          subtitle="Not a fixed rule — the real choice comes from the six factor ratings and Evaluator 2's judgement. This shows the typical pattern."
+        />
+        <CardBody className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-[13px]">
+            <thead className="text-left text-muted">
+              <tr className="border-b border-line">
+                <th className="py-2 pr-3 font-medium">Score</th>
+                <th className="py-2 pr-3 font-medium">Typical task</th>
+                <th className="py-2 pr-3 font-medium">What it needs</th>
+                <th className="py-2 font-medium">Typical fit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["0–30", "Classify, extract, translate a phrase", "Instruction following, low accuracy risk", "Low-cost: GPT-OSS 20B, Claude Haiku 5.5, GPT-6 Luna"],
+                ["30–60", "Write a function with tests, summarise a report", "Solid reasoning, correct output", "Mid: GPT-OSS 120B, Gemini 3.8 Flash, GPT-6.1 Terra"],
+                ["60–80", "Formal proofs, debugging concurrency, security reviews", "Deep reasoning, near-zero error tolerance", "Upper: Claude Sonnet 5.5, Gemini 4 Neon, GPT-6.2 Sol"],
+                ["80–100", "Research-level problems, large multi-part systems", "Frontier reasoning and expertise", "Frontier: Claude Fable 5.2, Opus 5.5, Gemini 4 Carbon"],
+              ].map(([a, b, c, d]) => (
+                <tr key={a} className="border-b border-line last:border-0">
+                  <td className="py-2 pr-3 font-mono text-ink">{a}</td>
+                  <td className="py-2 pr-3 text-ink">{b}</td>
+                  <td className="py-2 pr-3 text-muted">{c}</td>
+                  <td className="py-2 text-muted">{d}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </CardBody>
+      </Card>
+
+      {/* Phase 2 */}
+      <Card>
+        <CardHeader step="Roadmap" title="Phase 2: from recommendation to execution" subtitle="The MVP recommends. Phase 2 closes the loop." />
+        <CardBody>
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["Run the task", "Execute on the recommended model through each provider's API, with the runner-up as automatic fallback. The engine for this already exists (/v1/route)."],
+              ["Measured cost", "Replace estimates with provider-reported tokens and actual cost, compared to a baseline that is really executed."],
+              ["Quality checks", "Score answers against the baseline on a test set, so savings can be shown together with quality — not claimed without it."],
+              ["Learning router", "Use logged outcomes in Supabase to tune capability ratings and the evaluators' calibration over time."],
+            ].map(([t, b], i) => (
+              <div key={t} className="rounded-xl border border-line bg-panel2 p-4">
+                <div className="font-mono text-[11px] text-accent">2.{i + 1}</div>
+                <div className="mt-1 text-[14px] font-medium text-ink">{t}</div>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">{b}</p>
+              </div>
+            ))}
+          </div>
+        </CardBody>
+      </Card>
     </div>
   );
 }

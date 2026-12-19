@@ -1,32 +1,70 @@
 @import "tailwindcss";
 
-@theme {
-  --color-bg: #070b16;
-  --color-panel: #0d1324;
-  --color-panel2: #111a30;
-  --color-line: #1c2640;
-  --color-ink: #e6ebf5;
-  --color-muted: #8591ab;
-  --color-accent: #5b8cff;
-  --color-violet: #a07cff;
-  --color-ok: #34d399;
-  --color-warn: #fbbf24;
-  --color-bad: #f87171;
+/* Dark is the default; light is selected with data-theme="light" on <html>. */
+:root,
+[data-theme="dark"] {
+  --bg: #070b16;
+  --panel: #0d1324;
+  --panel2: #111a30;
+  --line: #1c2640;
+  --ink: #e6ebf5;
+  --muted: #8591ab;
+  --accent: #5b8cff;
+  --violet: #a07cff;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --panel2: #eef1f7;
+  --line: #dde2ec;
+  --ink: #111827;
+  --muted: #566074;
+  --accent: #2f63e8;
+  --violet: #7346e6;
+  --ok: #047857;
+  --warn: #a8540a;
+  --bad: #c7322f;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel2: var(--panel2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-violet: var(--violet);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
 }
 
 html,
 body {
-  background: var(--color-bg);
-  color: var(--color-ink);
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-sans);
 }
 
 ::selection {
-  background: rgba(91, 140, 255, 0.35);
+  background: color-mix(in oklab, var(--accent) 35%, transparent);
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+/* Theme toggle icon: sun in dark mode (switch to light), moon in light mode. */
+[data-theme="light"] .theme-icon-sun,
+:root:not([data-theme="light"]) .theme-icon-moon {
+  display: none;
 }

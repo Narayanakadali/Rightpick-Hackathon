@@ -169,6 +169,7 @@ export interface RecCard {
 
 export interface RecCatalogueRow {
   model_id: string;
+  capabilities?: Record<string, number>;
   provider: string;
   tier: string;
   price_in_out_per_1M: [number, number];
