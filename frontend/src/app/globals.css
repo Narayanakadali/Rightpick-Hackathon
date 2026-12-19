@@ -26,3 +26,7 @@ body {
 ::selection {
   background: rgba(91, 140, 255, 0.35);
 }
+
+html {
+  scroll-behavior: smooth;
+}

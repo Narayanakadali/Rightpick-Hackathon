@@ -134,7 +134,7 @@ export default function HowItWorks() {
       </Card>
 
       {/* Score formula */}
-      <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
         <Card>
           <CardHeader
             step="Score"
@@ -201,7 +201,7 @@ export default function HowItWorks() {
       </div>
 
       {/* Evaluator 2 */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <Card>
           <CardHeader step="Evaluator 2" title="Best fit, not simply the cheapest" />
           <CardBody className="space-y-3 text-[13px] leading-relaxed text-muted">
