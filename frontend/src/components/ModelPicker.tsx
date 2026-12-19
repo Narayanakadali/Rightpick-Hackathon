@@ -27,12 +27,22 @@ const ORDER = ["google", "groq", "anthropic", "openai"];
 /** Lets the user choose which execution models RightPick may route to. */
 export function ModelPicker({ selected, onChange }: { selected: string[]; onChange: (ids: string[]) => void }) {
   const [models, setModels] = useState<PickerModel[] | null>(null);
+  const [evaluators, setEvaluators] = useState<{ label: string; chain: string[] }[]>([]);
   const [open, setOpen] = useState(true);
 
   useEffect(() => {
-    getJSON<{ models: PickerModel[] }>("/v1/models").then((d) => {
+    getJSON<{
+      models: PickerModel[];
+      evaluators: Record<string, { candidates: { name: string; available: boolean }[] }>;
+    }>("/v1/models").then((d) => {
       if (!d) return;
       setModels(d.models);
+      setEvaluators(
+        Object.entries(d.evaluators).map(([k, v], i) => ({
+          label: `Evaluator ${i + 1}${k === "task_analyst" ? " · analyses" : " · selects"}`,
+          chain: v.candidates.filter((c) => c.available).map((c) => c.name),
+        })),
+      );
       onChange(d.models.filter((m) => m.available).map((m) => m.id));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -70,6 +80,16 @@ export function ModelPicker({ selected, onChange }: { selected: string[]; onChan
           </button>
         </div>
       </div>
+      {evaluators.length > 0 && (
+        <div className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line px-3 py-2 text-[11.5px] text-muted">
+          <span>Evaluators always run (separate from your selection):</span>
+          {evaluators.map((e) => (
+            <span key={e.label}>
+              <span className="text-ink">{e.label}:</span> {e.chain.join(" → fallback ")}
+            </span>
+          ))}
+        </div>
+      )}
       {open && (
         <div className="grid gap-3 border-t border-line px-3 py-3 sm:grid-cols-2 lg:grid-cols-4">
           {groups.map((g) => (

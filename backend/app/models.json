@@ -31,6 +31,15 @@
           "output_price": 0.6,
           "free_tier": true,
           "max_output_tokens": 8000
+        },
+        {
+          "id": "gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "provider": "google",
+          "input_price": 0.3,
+          "output_price": 2.5,
+          "free_tier": true,
+          "max_output_tokens": 8000
         }
       ]
     },
@@ -52,6 +61,15 @@
           "provider": "google",
           "input_price": 0.3,
           "output_price": 2.5,
+          "free_tier": true,
+          "max_output_tokens": 6000
+        },
+        {
+          "id": "openai/gpt-oss-20b",
+          "name": "GPT-OSS 20B (Groq)",
+          "provider": "groq",
+          "input_price": 0.075,
+          "output_price": 0.3,
           "free_tier": true,
           "max_output_tokens": 6000
         }

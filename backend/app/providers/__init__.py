@@ -1,9 +1,12 @@
+import asyncio
 import os
 
 import httpx
 
 from .. import registry
-from .base import TIMEOUT, ProviderError, ProviderResult, raise_for
+from .base import RETRYABLE, TIMEOUT, ProviderError, ProviderResult, raise_for
+
+MAX_RETRY_WAIT = float(os.getenv("MAX_RETRY_WAIT_SECONDS", "8"))
 from .mock import mock_call
 
 
@@ -89,10 +92,20 @@ async def call_model(model: dict, prompt: str, system: str | None = None,
         raise ProviderError(model["provider"], "no adapter for provider")
     if not model.get("key_configured"):
         raise ProviderError(model["provider"], f"{registry.PROVIDER_KEY_ENV[model['provider']]} not set")
-    try:
-        return await caller(model["id"], prompt, system, max_tokens, json_mode)
-    except httpx.HTTPError as e:
-        raise ProviderError(model["provider"], f"network error: {type(e).__name__}") from e
+    for attempt in (1, 2):  # one retry on rate limits / temporary overload
+        try:
+            return await caller(model["id"], prompt, system, max_tokens, json_mode)
+        except ProviderError as e:
+            if attempt == 2 or e.status not in RETRYABLE:
+                raise
+            wait = e.retry_after if e.retry_after is not None else 2.0
+            if wait > MAX_RETRY_WAIT:  # e.g. a per-minute quota that won't reset in time: fail over instead
+                raise
+            await asyncio.sleep(max(0.5, wait))
+        except httpx.HTTPError as e:
+            if attempt == 2:
+                raise ProviderError(model["provider"], f"network error: {type(e).__name__}") from e
+            await asyncio.sleep(1.0)
 
 
 __all__ = ["call_model", "ProviderError", "ProviderResult"]

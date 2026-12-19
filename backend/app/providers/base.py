@@ -14,11 +14,15 @@ class ProviderResult:
 
 
 class ProviderError(Exception):
-    def __init__(self, provider: str, message: str, status: int | None = None):
+    def __init__(self, provider: str, message: str, status: int | None = None, retry_after: float | None = None):
         super().__init__(f"{provider}: {message}")
         self.provider = provider
         self.status = status
         self.message = message
+        self.retry_after = retry_after  # seconds, from the provider's Retry-After header
+
+
+RETRYABLE = {429, 500, 502, 503, 504, 529}
 
 
 def raise_for(provider: str, r: httpx.Response):
@@ -28,4 +32,8 @@ def raise_for(provider: str, r: httpx.Response):
             msg = body.get("error", {}).get("message") if isinstance(body.get("error"), dict) else str(body)
         except Exception:
             msg = r.text[:300]
-        raise ProviderError(provider, msg or f"HTTP {r.status_code}", r.status_code)
+        try:
+            ra = float(r.headers.get("retry-after", "")) if r.headers.get("retry-after") else None
+        except ValueError:
+            ra = None
+        raise ProviderError(provider, msg or f"HTTP {r.status_code}", r.status_code, ra)
