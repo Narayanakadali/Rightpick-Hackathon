@@ -1,0 +1,89 @@
+{
+  "_meta": {
+    "prices_verified_on": "2026-12-19",
+    "price_unit": "USD per 1M tokens (paid list price). On a provider's free tier the billed cost is $0.",
+    "sources": {
+      "anthropic": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "openai": "https://developers.openai.com/api/docs/pricing",
+      "google": "https://ai.google.dev/gemini-api/docs/pricing",
+      "groq": "https://console.groq.com/docs/models"
+    }
+  },
+  "evaluators": {
+    "task_analyst": {
+      "role": "Evaluator 1 — Task Analyst: understands the task, rates complexity, gives the score",
+      "candidates": [
+        {"id": "gemini-4-hydrogen", "name": "Gemini 4 Hydrogen", "provider": "google",
+         "input_price": 1.50, "output_price": 7.50, "free_tier": true, "max_output_tokens": 8000},
+        {"id": "openai/gpt-oss-120b", "name": "GPT-OSS 120B (Groq)", "provider": "groq",
+         "input_price": 0.15, "output_price": 0.60, "free_tier": true, "max_output_tokens": 8000}
+      ]
+    },
+    "model_selector": {
+      "role": "Evaluator 2 — Model Selector: reads Evaluator 1's assessment and the task, picks the best-fit model",
+      "candidates": [
+        {"id": "openai/gpt-oss-120b", "name": "GPT-OSS 120B (Groq)", "provider": "groq",
+         "input_price": 0.15, "output_price": 0.60, "free_tier": true, "max_output_tokens": 6000},
+        {"id": "gemini-3.5-flash-lite", "name": "Gemini 3.5 Flash-Lite", "provider": "google",
+         "input_price": 0.30, "output_price": 2.50, "free_tier": true, "max_output_tokens": 6000}
+      ]
+    }
+  },
+  "baseline_model": "gpt-6.3-astra",
+  "models": [
+    {
+      "id": "gemini-3.5-flash-lite", "name": "Gemini 3.5 Flash-Lite", "provider": "google", "tier": "low-cost",
+      "input_price": 0.30, "output_price": 2.50, "context_window": 1048576, "max_output_tokens": 8192, "free_tier": true,
+      "strengths": "Low-latency, low-cost. Simple extraction, classification, short summaries, document parsing, very long inputs.",
+      "enabled": true
+    },
+    {
+      "id": "gemini-4-hydrogen", "name": "Gemini 4 Hydrogen", "provider": "google", "tier": "mid",
+      "input_price": 1.50, "output_price": 7.50, "context_window": 1048576, "max_output_tokens": 16384, "free_tier": true,
+      "strengths": "Fast, capable general model for everyday coding, reasoning and agentic workflows. 1M shared context.",
+      "enabled": true
+    },
+    {
+      "id": "openai/gpt-oss-20b", "name": "GPT-OSS 20B (Groq)", "provider": "groq", "tier": "low-cost",
+      "input_price": 0.075, "output_price": 0.30, "context_window": 131072, "max_output_tokens": 8192, "free_tier": true,
+      "strengths": "Very fast open-weight reasoning model. Simple-to-moderate tasks, short code, Q&A, extraction.",
+      "enabled": true
+    },
+    {
+      "id": "openai/gpt-oss-120b", "name": "GPT-OSS 120B (Groq)", "provider": "groq", "tier": "mid",
+      "input_price": 0.15, "output_price": 0.60, "context_window": 131072, "max_output_tokens": 16384, "free_tier": true,
+      "strengths": "OpenAI's flagship open-weight reasoning model. Multi-step reasoning, coding, maths, analysis.",
+      "enabled": true
+    },
+    {
+      "id": "claude-haiku-5-5", "name": "Claude Haiku 5.5", "provider": "anthropic", "tier": "low-cost",
+      "input_price": 0.10, "output_price": 0.50, "context_window": 100000, "max_output_tokens": 8192, "free_tier": false,
+      "strengths": "Fast, very cheap. Classification, extraction, short summaries, simple Q&A, rewriting, simple code.",
+      "enabled": true
+    },
+    {
+      "id": "claude-opus-5-5", "name": "Claude Opus 5.5", "provider": "anthropic", "tier": "high-capability",
+      "input_price": 4.00, "output_price": 20.00, "context_window": 1000000, "max_output_tokens": 16384, "free_tier": false,
+      "strengths": "Frontier model. Complex coding, debugging, deep reasoning, long nuanced writing, expert analysis.",
+      "enabled": true
+    },
+    {
+      "id": "gpt-6-luna", "name": "GPT-6 Luna", "provider": "openai", "tier": "low-cost",
+      "input_price": 0.10, "output_price": 0.50, "context_window": 128000, "max_output_tokens": 8192, "free_tier": false,
+      "strengths": "OpenAI's most efficient model for focused, high-volume tasks.",
+      "enabled": true
+    },
+    {
+      "id": "gpt-6.3-astra", "name": "GPT-6.3 Astra", "provider": "openai", "tier": "high-capability",
+      "input_price": 8.00, "output_price": 40.00, "context_window": 272000, "max_output_tokens": 16384, "free_tier": false,
+      "strengths": "OpenAI flagship reasoning model. Hard coding, complex reasoning, document editing. Most expensive.",
+      "enabled": true
+    },
+    {
+      "id": "gemini-4-carbon", "name": "Gemini 4 Carbon", "provider": "google", "tier": "high-capability",
+      "input_price": 4.00, "output_price": 20.00, "context_window": 1000000, "max_output_tokens": 16384, "free_tier": false,
+      "strengths": "Google frontier model. Scientific and mathematical reasoning, long-context expert analysis.",
+      "enabled": true
+    }
+  ]
+}
