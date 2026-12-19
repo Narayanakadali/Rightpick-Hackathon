@@ -5,8 +5,12 @@ Evaluator 1 (Task Analyst) -> Evaluator 2 (Model Selector) -> guardrails -> exec
 import os
 import time
 
-from fastapi import FastAPI, HTTPException
+import logging
+import traceback
+
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from . import db, registry
@@ -17,6 +21,21 @@ from .engine.task_analyst import EvaluatorError, analyse
 
 app = FastAPI(title="RightPick API", version="2.0.0",
               description="Two AI evaluators decide which model should run each task.")
+log = logging.getLogger("rightpick")
+
+
+@app.middleware("http")
+async def catch_errors(request: Request, call_next):
+    """Turn unexpected crashes into JSON errors. Registered before CORS so the
+    response still carries CORS headers and the dashboard can show the message."""
+    try:
+        return await call_next(request)
+    except Exception as e:  # noqa: BLE001
+        log.error("Unhandled error on %s: %s", request.url.path, traceback.format_exc())
+        return JSONResponse(status_code=500, content={"detail": {
+            "error": f"Internal error: {type(e).__name__}: {str(e)[:300]}", "stage": "server"}})
+
+
 app.add_middleware(CORSMiddleware,
                    allow_origins=[o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",")],
                    allow_methods=["GET", "POST"], allow_headers=["*"])

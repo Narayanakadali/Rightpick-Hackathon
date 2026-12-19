@@ -32,7 +32,7 @@ async def run_evaluator(role: str, label: str, prompt: str, system: str, validat
             listed += c["list_cost_usd"]
             try:
                 parsed = validate(extract_json(res.text))
-            except (ValueError, TypeError, KeyError) as e:
+            except (ValueError, TypeError, KeyError, AttributeError) as e:
                 attempts.append({"model_id": ev["id"], "error": f"invalid JSON: {str(e)[:150]}",
                                  "input_tokens": res.input_tokens, "output_tokens": res.output_tokens})
                 continue
