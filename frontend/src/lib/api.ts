@@ -189,6 +189,7 @@ export interface Recommender {
     not_recommended: { model_id: string; reason: string }[];
     agrees_with_evaluator_1_tier: boolean | null;
     confidence: string;
+    overridden_by_code?: boolean;
   };
   fit_check: { recommended_default: string; basis: string; note: string; default_rule_applied: boolean };
   catalogue: RecCatalogueRow[];

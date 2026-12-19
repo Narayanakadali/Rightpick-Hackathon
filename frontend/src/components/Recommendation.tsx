@@ -79,16 +79,19 @@ export function RecommendationPanel({ r }: { r: Recommender }) {
 
         <div className="grid gap-3 rounded-xl border border-line bg-panel2 p-4 md:grid-cols-[1fr_auto]">
           <div>
-            <div className="text-[11.5px] uppercase tracking-wide text-muted">Fit check (code)</div>
+            <div className="text-[11.5px] uppercase tracking-wide text-muted">Fit check (code · information for Evaluator 2)</div>
             <div className="mt-1 text-[13px] text-ink">
-              Default: <span className="font-mono">{r.fit_check.recommended_default}</span>
-              <span className="text-muted"> · {r.fit_check.basis}</span>
+              Cheapest model meeting every rating: <span className="font-mono">{r.fit_check.recommended_default}</span>
             </div>
             <div className="mt-1 text-[12.5px] text-muted">{r.fit_check.note}</div>
             {d.cost_reasoning && <div className="mt-1 text-[12.5px] text-muted">{d.cost_reasoning}</div>}
           </div>
           <div className="flex flex-wrap content-start gap-1.5 md:justify-end">
-            {r.fit_check.default_rule_applied && <Badge tone="blue">default applied</Badge>}
+            {d.overridden_by_code ? (
+              <Badge tone="amber">changed by safety check</Badge>
+            ) : (
+              <Badge tone="violet">Evaluator 2&apos;s own choice</Badge>
+            )}
             {d.confidence && <Badge>confidence: {d.confidence}</Badge>}
           </div>
         </div>
