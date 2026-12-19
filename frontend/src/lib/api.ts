@@ -69,7 +69,9 @@ export interface CatalogueEntry {
   context_window: number;
   strengths: string;
   estimated_list_cost_usd_for_this_task: number;
-  free_for_this_account: boolean;
+  capabilities?: Record<string, number>;
+  meets_requirements?: boolean;
+  shortfalls?: Record<string, number>;
 }
 
 export interface Evaluator2 {
@@ -83,6 +85,17 @@ export interface Evaluator2 {
     rejected: { model_id: string; reason: string }[];
     expected_quality: string;
     confidence: string;
+    upgrade_reason?: string;
+  };
+  fit_check?: {
+    recommended_default: string | null;
+    basis: string;
+    any_model_meets_all_requirements: boolean;
+    final_meets_requirements: boolean;
+    final_shortfalls: Record<string, number> | null;
+    extra_list_cost_vs_default_usd: number | null;
+    default_rule_applied: boolean;
+    note: string;
   };
   guardrails: { selected_check: string; used: string; runner_up_check?: string };
   final_model: null | {

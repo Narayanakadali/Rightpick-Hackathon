@@ -28,6 +28,7 @@ _E2 = {
     "selected_model_id": "gemini-3.5-flash-lite",
     "runner_up_model_id": "openai/gpt-oss-20b",
     "fit_reasoning": "[MOCK] Fixed mock selection — not produced by an AI model.",
+    "upgrade_reason": "",
     "cost_reasoning": "[MOCK] n/a",
     "rejected": [{"model_id": "claude-opus-5-5", "reason": "[MOCK] n/a"}],
     "expected_quality": "sufficient",

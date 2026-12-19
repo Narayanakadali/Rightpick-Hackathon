@@ -153,6 +153,7 @@ export function Evaluator2Panel({ e2 }: { e2: Evaluator2 }) {
             )}
             <p className="mt-3 text-[13px] leading-relaxed text-ink/90">{d.fit_reasoning}</p>
             {d.cost_reasoning && <p className="mt-2 text-[12.5px] leading-relaxed text-muted">{d.cost_reasoning}</p>}
+            {d.upgrade_reason && <p className="mt-2 text-[12.5px] text-warn">Reason for choosing above the default: {d.upgrade_reason}</p>}
           </div>
           <div className="grid grid-cols-2 content-start gap-4">
             <Stat label="Runner-up" value={<span className="text-[13px]">{d.runner_up_model_id || "—"}</span>} />
@@ -173,6 +174,32 @@ export function Evaluator2Panel({ e2 }: { e2: Evaluator2 }) {
           </div>
         </div>
 
+        {e2.fit_check && (
+          <div className="grid gap-3 rounded-xl border border-line bg-panel2 p-4 md:grid-cols-[1fr_auto]">
+            <div>
+              <div className="text-[11.5px] uppercase tracking-wide text-muted">Fit check (code)</div>
+              <div className="mt-1 text-[13px] text-ink">
+                Recommended default: <span className="font-mono">{e2.fit_check.recommended_default ?? "—"}</span>
+                <span className="text-muted"> · {e2.fit_check.basis}</span>
+              </div>
+              <div className="mt-1 text-[12.5px] text-muted">{e2.fit_check.note}</div>
+            </div>
+            <div className="flex flex-wrap content-start gap-1.5 md:justify-end">
+              {e2.fit_check.final_meets_requirements ? (
+                <Badge tone="green">meets all requirements</Badge>
+              ) : (
+                <Badge tone="amber">
+                  short by {Object.entries(e2.fit_check.final_shortfalls ?? {}).map(([k, v]) => `${k} ${v}`).join(", ") || "—"}
+                </Badge>
+              )}
+              {e2.fit_check.default_rule_applied && <Badge tone="blue">default applied</Badge>}
+              {!!e2.fit_check.extra_list_cost_vs_default_usd && e2.fit_check.extra_list_cost_vs_default_usd > 0 && (
+                <Badge tone="amber">+{usd(e2.fit_check.extra_list_cost_vs_default_usd)} vs default</Badge>
+              )}
+            </div>
+          </div>
+        )}
+
         <div>
           <div className="mb-2 text-[12px] uppercase tracking-wide text-muted">Models considered</div>
           <div className="overflow-x-auto rounded-lg border border-line">
@@ -183,6 +210,7 @@ export function Evaluator2Panel({ e2 }: { e2: Evaluator2 }) {
                   <th className="px-3 py-2 font-medium">Tier</th>
                   <th className="px-3 py-2 text-right font-medium">$/1M in · out</th>
                   <th className="px-3 py-2 text-right font-medium">Est. list cost</th>
+                  <th className="px-3 py-2 font-medium">Fit</th>
                   <th className="px-3 py-2 font-medium">Evaluator 2&apos;s view</th>
                 </tr>
               </thead>
@@ -200,6 +228,17 @@ export function Evaluator2Panel({ e2 }: { e2: Evaluator2 }) {
                         {m.input_price_per_1M} · {m.output_price_per_1M}
                       </td>
                       <td className="px-3 py-2 text-right font-mono tabular-nums text-ink">{usd(m.estimated_list_cost_usd_for_this_task)}</td>
+                      <td className="px-3 py-2">
+                        {m.meets_requirements === undefined ? (
+                          "—"
+                        ) : m.meets_requirements ? (
+                          <span className="text-ok">✓ meets</span>
+                        ) : (
+                          <span className="text-warn" title="capability shortfall vs Evaluator 1's ratings">
+                            short: {Object.entries(m.shortfalls ?? {}).map(([k, v]) => `${k} −${v}`).join(", ")}
+                          </span>
+                        )}
+                      </td>
                       <td className="px-3 py-2 text-muted">
                         {chosen ? <Badge tone="violet">selected</Badge> : rejectedReason(m.model_id) || (m.model_id === d.runner_up_model_id ? "runner-up" : "—")}
                       </td>
@@ -209,7 +248,10 @@ export function Evaluator2Panel({ e2 }: { e2: Evaluator2 }) {
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-[11.5px] text-muted">Only models with API access are shown to Evaluator 2. See the Models page for all slots.</p>
+          <p className="mt-2 text-[11.5px] text-muted">
+            Sorted cheapest first. Fit compares each model&apos;s capability ratings (RightPick assumptions) with Evaluator 1&apos;s
+            factor ratings. Only models you selected and can access are shown to Evaluator 2.
+          </p>
         </div>
         <Attempts items={e2.failed_attempts} />
       </CardBody>

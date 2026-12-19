@@ -218,7 +218,7 @@ export default function Landing() {
             <p className="mt-2 text-[13.5px] text-muted">Frontier prices for a simple task. Works, but wastes money.</p>
           </div>
         </div>
-        <p className="mt-6 text-[13.5px] text-muted">It explains why the chosen model fits, names a runner-up, and gives a reason for every rejected model. The evaluators can never choose themselves.</p>
+        <p className="mt-6 text-[13.5px] text-muted">Code first runs a fit check: it compares each model&apos;s capability ratings with Evaluator 1&apos;s six factor ratings and marks the cheapest model that meets every requirement as the default. Evaluator 2 can only choose something more expensive by stating a concrete reason — otherwise the default is used. That keeps simple tasks on cheap models and stops any evaluator from favouring itself.</p>
       </Section>
 
       {/* 8. RELIABILITY */}

@@ -223,7 +223,11 @@ export default function HowItWorks() {
               It weighs Evaluator 1&apos;s score and factor ratings, domain, accuracy needs, each model&apos;s strengths, context window,
               prices and the estimated cost for this task. It may disagree with Evaluator 1&apos;s suggested tier, but must say why.
             </p>
-            <p>Evaluators can never pick themselves: they are not in the list of execution models.</p>
+            <p>
+              <span className="text-ink">Fit check:</span> code compares each model&apos;s capability ratings with Evaluator 1&apos;s factor
+              ratings and marks the cheapest model meeting every requirement as the default. Choosing anything pricier needs a
+              stated reason, otherwise the default is used — so no evaluator can quietly favour itself or the strongest model.
+            </p>
           </CardBody>
         </Card>
 
