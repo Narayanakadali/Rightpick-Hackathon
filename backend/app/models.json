@@ -48,11 +48,11 @@
       "role": "Evaluator 2 \u2014 Model Selector: reads Evaluator 1's assessment and the task, picks the best-fit model",
       "candidates": [
         {
-          "id": "openai/gpt-oss-120b",
-          "name": "GPT-OSS 120B (Groq)",
+          "id": "openai/gpt-oss-20b",
+          "name": "GPT-OSS 20B (Groq)",
           "provider": "groq",
-          "input_price": 0.15,
-          "output_price": 0.6,
+          "input_price": 0.075,
+          "output_price": 0.3,
           "free_tier": true,
           "max_output_tokens": 6000
         },
@@ -66,11 +66,11 @@
           "max_output_tokens": 6000
         },
         {
-          "id": "openai/gpt-oss-20b",
-          "name": "GPT-OSS 20B (Groq)",
+          "id": "openai/gpt-oss-120b",
+          "name": "GPT-OSS 120B (Groq)",
           "provider": "groq",
-          "input_price": 0.075,
-          "output_price": 0.3,
+          "input_price": 0.15,
+          "output_price": 0.6,
           "free_tier": true,
           "max_output_tokens": 6000
         }
@@ -92,11 +92,11 @@
       "strengths": "Low-latency, low-cost. Simple extraction, classification, short summaries, document parsing, very long inputs.",
       "enabled": true,
       "capabilities": {
-        "reasoning": 4,
-        "knowledge": 5,
-        "accuracy": 5,
-        "multi_step": 4,
-        "generation": 5,
+        "reasoning": 3,
+        "knowledge": 4,
+        "accuracy": 4,
+        "multi_step": 3,
+        "generation": 4,
         "context": 7
       }
     },
@@ -113,7 +113,7 @@
       "strengths": "Fast, capable general model for everyday coding, reasoning and agentic workflows. 1M shared context.",
       "enabled": true,
       "capabilities": {
-        "reasoning": 9,
+        "reasoning": 8,
         "knowledge": 8,
         "accuracy": 8,
         "multi_step": 8,
@@ -134,11 +134,11 @@
       "strengths": "Very fast open-weight reasoning model. Simple-to-moderate tasks, short code, Q&A, extraction.",
       "enabled": true,
       "capabilities": {
-        "reasoning": 6,
-        "knowledge": 5,
+        "reasoning": 5,
+        "knowledge": 4,
         "accuracy": 5,
-        "multi_step": 5,
-        "generation": 5,
+        "multi_step": 4,
+        "generation": 4,
         "context": 5
       }
     },
@@ -155,11 +155,11 @@
       "strengths": "OpenAI's flagship open-weight reasoning model. Multi-step reasoning, coding, maths, analysis.",
       "enabled": true,
       "capabilities": {
-        "reasoning": 8,
-        "knowledge": 7,
+        "reasoning": 7,
+        "knowledge": 6,
         "accuracy": 7,
-        "multi_step": 7,
-        "generation": 7,
+        "multi_step": 6,
+        "generation": 6,
         "context": 6
       }
     },
@@ -176,11 +176,11 @@
       "strengths": "Fast, very cheap. Classification, extraction, short summaries, simple Q&A, rewriting, simple code.",
       "enabled": true,
       "capabilities": {
-        "reasoning": 6,
+        "reasoning": 5,
         "knowledge": 6,
         "accuracy": 6,
         "multi_step": 5,
-        "generation": 7,
+        "generation": 6,
         "context": 5
       }
     },
@@ -218,11 +218,11 @@
       "strengths": "OpenAI's most efficient model for focused, high-volume tasks.",
       "enabled": true,
       "capabilities": {
-        "reasoning": 6,
-        "knowledge": 6,
-        "accuracy": 6,
-        "multi_step": 5,
-        "generation": 6,
+        "reasoning": 5,
+        "knowledge": 5,
+        "accuracy": 5,
+        "multi_step": 4,
+        "generation": 5,
         "context": 5
       }
     },
@@ -343,10 +343,10 @@
       "free_tier": false,
       "strengths": "OpenAI upper-mid model: strong reasoning and coding below flagship price.",
       "capabilities": {
-        "reasoning": 9,
+        "reasoning": 8,
         "knowledge": 8,
         "accuracy": 8,
-        "multi_step": 9,
+        "multi_step": 8,
         "generation": 8,
         "context": 8
       },
@@ -368,7 +368,7 @@
         "reasoning": 8,
         "knowledge": 8,
         "accuracy": 8,
-        "multi_step": 8,
+        "multi_step": 7,
         "generation": 8,
         "context": 9
       },

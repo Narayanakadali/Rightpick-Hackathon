@@ -61,6 +61,15 @@ Steps:
 - multi_step: 0-2 single action; 3-4 two or three steps; 5-6 several dependent steps; 7-8 long dependent chain; 9-10 extensive planning with many interdependent parts.
 - output_complexity: 0-2 a word or short fact; 3-4 a paragraph or simple list; 5-6 structured multi-part output; 7-8 long structured document or working program; 9-10 system/codebase-scale output.
 - context_dependency: 0-2 self-contained; 3-4 uses a few given facts; 5-6 integrates many details from provided material; 7-8 reasons across a large body of provided material; 9-10 cross-references very large material.
+CALIBRATION EXAMPLES (overall factors: reasoning, expertise, accuracy, multi_step, output, context). Rate new tasks
+relative to these. Use the full 0-10 range; do not squeeze everything into the middle:
+- "Classify the sentiment of this review" -> 1,1,3,1,1,1
+- "Summarise this 2-page article in 5 bullet points" -> 2,2,4,2,3,5
+- "Write a Python email-validation regex with three unit tests" -> 4,4,7,4,5,1
+- "Design the database schema and API for a real-time chat app" -> 6,6,6,6,6,2
+- "Prove there are infinitely many primes of the form 4k+3" -> 9,7,9,7,4,1
+- "Find the race condition in this 500-line concurrent Go service" -> 9,8,9,8,6,8
+- "Derive and prove a new bound for a research-level open problem" -> 10,10,10,9,8,5
 5. complexity_score (0-100) = 100 * sum(weight * factor / 10) using the overall factors and these weights for the primary domain:
 {_weights_text()}
 6. List the capabilities a model needs, recommend a tier ("low-cost" or "high-capability"), estimate the length of a good answer in tokens, and state your confidence ("low", "medium", "high").

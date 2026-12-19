@@ -7,7 +7,7 @@ const STEPS = [
     body: "Understands what is really being asked, picks the domain, splits compound tasks into subtasks, rates six complexity factors on a fixed rubric and gives a 0–100 complexity score. It never performs the task." },
   { n: "3", title: "Fit check (code)", who: "Deterministic",
     body: "Compares Evaluator 1's ratings with every model's capability ratings and marks the cheapest model that meets every requirement as the default." },
-  { n: "4", title: "Evaluator 2 — Model Selector", who: "GPT-OSS 120B · fallbacks Gemini Flash-Lite, GPT-OSS 20B",
+  { n: "4", title: "Evaluator 2 — Model Selector", who: "GPT-OSS 20B · fallbacks Gemini Flash-Lite, GPT-OSS 120B",
     body: "Reads the assessment, the task and the fit check. Recommends the best model (a pricier one only with a stated reason) and two suitable alternatives, and says why others were not chosen." },
   { n: "5", title: "Recommendation", who: "RightPick API",
     body: "Returns the best model, two alternatives, the complexity score, all reasoning, and the estimated cost versus a baseline. No API key is needed for the recommended models." },

@@ -203,7 +203,7 @@ export default function Landing() {
 
       {/* 7. EVALUATOR 2 */}
       <Section id="evaluator-2" n="06" kicker="Evaluator 2 · Model Selector" alt title="Best fit, not simply the cheapest."
-        lead="GPT-OSS 120B (fallback: Gemini 3.5 Flash-Lite) — a different provider and model family from Evaluator 1 — reads the full assessment, the task, and every available model's strengths, context window, prices and estimated cost for this task. Its goal: the lowest total cost of getting a satisfactory answer.">
+        lead="GPT-OSS 20B on Groq (fallbacks: Gemini 3.5 Flash-Lite, GPT-OSS 120B) — a different provider from Evaluator 1 — reads the full assessment, the task, and every available model's strengths, context window, prices and estimated cost for this task. Its goal: the lowest total cost of getting a satisfactory answer.">
         <div className="grid gap-4 md:grid-cols-3">
           <div className="rounded-xl border border-bad/30 bg-bad/[0.06] p-5">
             <div className="text-[15px] font-semibold text-bad">Too weak</div>
