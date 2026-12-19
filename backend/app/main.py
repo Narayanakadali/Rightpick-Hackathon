@@ -1,6 +1,7 @@
-"""RightPick API — two-evaluator AI model routing.
+"""RightPick API.
 
-Evaluator 1 (Task Analyst) -> Evaluator 2 (Model Selector) -> guardrails -> execution -> costs.
+MVP flow (/v1/recommend): Evaluator 1 (Task Analyst) -> fit check -> Evaluator 2 (Model Selector) -> recommendation.
+Phase 2 flow (/v1/route): the same decision, then execution on the chosen model and measured costs.
 """
 import os
 import time
@@ -20,8 +21,21 @@ from .engine.model_selector import select
 from .engine.recommender import recommend
 from .engine.task_analyst import EvaluatorError, analyse
 
-app = FastAPI(title="RightPick API", version="2.0.0",
-              description="Two AI evaluators decide which model should run each task.")
+app = FastAPI(
+    title="RightPick API",
+    version="1.0.0",
+    description=(
+        "Intelligent AI model selection. Evaluator 1 scores a task's real complexity; Evaluator 2 recommends the "
+        "best-fit model plus two alternatives from a verified multi-provider catalogue.\n\n"
+        "**MVP:** `POST /v1/recommend`. **Phase 2 (execution, not used by the dashboard yet):** "
+        "`POST /v1/route`, `POST /v1/evaluate`."
+    ),
+    openapi_tags=[
+        {"name": "MVP", "description": "Recommendation: score the task, recommend models. No execution."},
+        {"name": "Catalogue & status"},
+        {"name": "Phase 2 (execution)", "description": "Also runs the task on the chosen model. Needs that provider's key."},
+    ],
+)
 log = logging.getLogger("rightpick")
 
 
@@ -86,7 +100,7 @@ async def _decide(req: RouteRequest) -> dict:
     }
 
 
-@app.get("/health")
+@app.get("/health", tags=["Catalogue & status"])
 async def health():
     models = registry.all_models()
     def ev(role):
@@ -106,7 +120,7 @@ async def health():
     }
 
 
-@app.get("/v1/models")
+@app.get("/v1/models", tags=["Catalogue & status"])
 async def models():
     base = registry.baseline_model()
     return {"evaluators": {"evaluator_1": {"role": registry.evaluator_role("task_analyst"),
@@ -118,7 +132,7 @@ async def models():
             "meta": registry.meta()}
 
 
-@app.post("/v1/evaluate")
+@app.post("/v1/evaluate", tags=["Phase 2 (execution)"])
 async def evaluate(req: RouteRequest):
     """Both evaluators run and a model is chosen; the task itself is NOT executed."""
     d = await _decide(req)
@@ -126,7 +140,7 @@ async def evaluate(req: RouteRequest):
     return d
 
 
-@app.post("/v1/route")
+@app.post("/v1/route", tags=["Phase 2 (execution)"])
 async def route(req: RouteRequest):
     d = await _decide(req)
     sel = d["evaluator_2"]
@@ -166,7 +180,7 @@ class RecommendRequest(BaseModel):
         None, max_length=30, description="Models you have. Omit for open mode (whole catalogue).")
 
 
-@app.post("/v1/recommend")
+@app.post("/v1/recommend", tags=["MVP"])
 async def recommend_models(req: RecommendRequest):
     """MVP: Evaluator 1 scores the task, Evaluator 2 recommends the best model + 2 alternatives.
     Nothing is executed, so recommended models need no API key. Execution is Phase 2 (/v1/route)."""
@@ -210,7 +224,7 @@ async def recommend_models(req: RecommendRequest):
     return d
 
 
-@app.get("/v1/logs")
+@app.get("/v1/logs", tags=["Catalogue & status"])
 async def logs(limit: int = 20):
     if not db.enabled():
         return {"enabled": False, "logs": []}

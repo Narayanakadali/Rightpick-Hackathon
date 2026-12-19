@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ModelPicker } from "@/components/ModelPicker";
-import { Evaluator1Panel } from "@/components/Pipeline";
+import { Evaluator1Panel } from "@/components/Evaluator1Panel";
 import { Evaluator2Details, RecommendCostPanel, RecommendSummary } from "@/components/Recommendation";
 import { Badge, Card, CardBody, Spinner, cn } from "@/components/ui";
 import type { ApiError, RecommendResult } from "@/lib/api";
