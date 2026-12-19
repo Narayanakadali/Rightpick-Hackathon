@@ -8,6 +8,7 @@ interface Health {
   mock_mode: boolean;
   models_available: number;
   models_total: number;
+  models_in_catalogue?: number;
   evaluators: Record<string, { model_id: string; available: boolean }[]>;
 }
 
@@ -28,7 +29,7 @@ export function StatusPill() {
       <span className="text-ink">{label}</span>
       {h && (
         <span className="hidden font-mono sm:inline">
-          · {h.models_available}/{h.models_total} models
+          · {h.models_in_catalogue ?? h.models_total} models
         </span>
       )}
     </div>

@@ -43,14 +43,14 @@ export function ModelPicker({ selected, onChange }: { selected: string[]; onChan
           chain: v.candidates.filter((c) => c.available).map((c) => c.name),
         })),
       );
-      onChange(d.models.filter((m) => m.available).map((m) => m.id));
+      onChange([]); // recommendation mode: the user ticks the models they have
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (!models) return <div className="text-[12.5px] text-muted">Loading models…</div>;
 
-  const available = models.filter((m) => m.available);
+  const available = models; // no API key needed to be recommended
   const toggle = (id: string) =>
     onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
   const groups = ORDER.map((p) => ({ p, items: models.filter((m) => m.provider === p) })).filter((g) => g.items.length);
@@ -59,12 +59,12 @@ export function ModelPicker({ selected, onChange }: { selected: string[]; onChan
     <div className="rounded-lg border border-line bg-panel2/60">
       <div className="flex flex-wrap items-center gap-3 px-3 py-2">
         <button onClick={() => setOpen(!open)} className="text-[12.5px] font-medium text-ink">
-          {open ? "▾" : "▸"} Models you have access to
+          {open ? "▾" : "▸"} Tick the models you have
         </button>
         <span className="font-mono text-[12px] text-muted">
           {selected.length}/{available.length} selected
         </span>
-        <span className="text-[12px] text-muted">RightPick chooses the best fit only among these.</span>
+        <span className="text-[12px] text-muted">RightPick recommends only among these.</span>
         <div className="ml-auto flex gap-1.5">
           <button
             onClick={() => onChange(available.map((m) => m.id))}
@@ -101,27 +101,20 @@ export function ModelPicker({ selected, onChange }: { selected: string[]; onChan
                   return (
                     <label
                       key={m.id}
-                      title={m.available ? `$${m.input_price} in · $${m.output_price} out per 1M` : m.unavailable_reason}
+                      title={`$${m.input_price} in · $${m.output_price} out per 1M tokens`}
                       className={cn(
-                        "flex items-center gap-2 rounded-md border px-2 py-1.5 text-[12.5px]",
-                        !m.available
-                          ? "cursor-not-allowed border-line text-muted/50"
-                          : on
-                            ? "cursor-pointer border-accent/40 bg-accent/10 text-ink"
-                            : "cursor-pointer border-line text-muted hover:text-ink",
+                        "flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5 text-[12.5px]",
+                        on ? "border-accent/40 bg-accent/10 text-ink" : "border-line text-muted hover:text-ink",
                       )}
                     >
                       <input
                         type="checkbox"
                         className="accent-accent"
                         checked={on}
-                        disabled={!m.available}
                         onChange={() => toggle(m.id)}
                       />
                       <span className="min-w-0 flex-1 truncate">{m.name}</span>
-                      <span className="shrink-0 text-[10.5px] text-muted">
-                        {!m.available ? "no key" : m.billed_free ? "free" : m.tier}
-                      </span>
+                      <span className="shrink-0 font-mono text-[10.5px] text-muted">${m.output_price}/1M</span>
                     </label>
                   );
                 })}

@@ -1,42 +1,18 @@
 import { Badge, Card, CardBody, CardHeader } from "@/components/ui";
 
 const STEPS = [
-  {
-    n: "1",
-    title: "Task received",
-    who: "RightPick API",
-    body: "A developer app (or this dashboard) sends the task to POST /v1/route. Nothing is sent to an execution model yet.",
-  },
-  {
-    n: "2",
-    title: "Evaluator 1 — Task Analyst",
-    who: "Gemini 4 Hydrogen · fallback GPT-OSS 120B",
-    body: "Understands what is really being asked, picks the domain, splits compound tasks into subtasks, rates six complexity factors on a fixed rubric and gives a 0–100 complexity score. It never performs the task.",
-  },
-  {
-    n: "3",
-    title: "Evaluator 2 — Model Selector",
-    who: "GPT-OSS 120B · fallback Gemini 3.5 Flash-Lite",
-    body: "Reads Evaluator 1's full assessment plus the original task and the catalogue of available models (strengths, context window, prices, estimated cost for this task). Picks the best-fit model and a runner-up, and explains why every other model was rejected.",
-  },
-  {
-    n: "4",
-    title: "Guardrails (code)",
-    who: "Deterministic checks",
-    body: "Verifies the pick: it must be a known model, its API key must be set, the task must fit its context window and stay under the user's cost limit. If it fails, the runner-up is used; if both fail, RightPick reports it instead of guessing.",
-  },
-  {
-    n: "5",
-    title: "Execution",
-    who: "Selected model",
-    body: "The task runs on the chosen model. If that API call fails, the runner-up runs and the response is marked as a fallback.",
-  },
-  {
-    n: "6",
-    title: "Response + cost report",
-    who: "RightPick API",
-    body: "Returns the model's answer, provider-reported token usage, and the cost of Evaluator 1, Evaluator 2 and execution, compared against the baseline model.",
-  },
+  { n: "1", title: "Task received", who: "RightPick API",
+    body: "A developer app (or this dashboard) sends the task to POST /v1/recommend, optionally with the list of models it has." },
+  { n: "2", title: "Evaluator 1 — Task Analyst", who: "Gemini 4 Hydrogen · fallbacks GPT-OSS 120B, Gemini Flash-Lite",
+    body: "Understands what is really being asked, picks the domain, splits compound tasks into subtasks, rates six complexity factors on a fixed rubric and gives a 0–100 complexity score. It never performs the task." },
+  { n: "3", title: "Fit check (code)", who: "Deterministic",
+    body: "Compares Evaluator 1's ratings with every model's capability ratings and marks the cheapest model that meets every requirement as the default." },
+  { n: "4", title: "Evaluator 2 — Model Selector", who: "GPT-OSS 120B · fallbacks Gemini Flash-Lite, GPT-OSS 20B",
+    body: "Reads the assessment, the task and the fit check. Recommends the best model (a pricier one only with a stated reason) and two suitable alternatives, and says why others were not chosen." },
+  { n: "5", title: "Recommendation", who: "RightPick API",
+    body: "Returns the best model, two alternatives, the complexity score, all reasoning, and the estimated cost versus a baseline. No API key is needed for the recommended models." },
+  { n: "6", title: "Phase 2 · Execution", who: "Coming next",
+    body: "RightPick will also run the task on the chosen model and report the actual tokens and cost." },
 ];
 
 const FACTORS = [
@@ -73,7 +49,7 @@ export default function HowItWorks() {
         <h1 className="text-2xl font-semibold tracking-tight">How RightPick decides</h1>
         <p className="mt-1 max-w-3xl text-[14px] text-muted">
           Two AI evaluators from different providers make the decision in sequence: the first understands and scores the task, the
-          second chooses the model. Code only verifies the choice and reports costs honestly.
+          second recommends the model and two alternatives. Code runs the fit check and keeps every number honest.
         </p>
       </section>
 
@@ -235,24 +211,24 @@ export default function HowItWorks() {
           <CardHeader step="Reliability & honesty" title="Guardrails, fallbacks and costs" />
           <CardBody className="space-y-3 text-[13px] leading-relaxed text-muted">
             <ul className="list-disc space-y-1.5 pl-5">
-              <li>Each evaluator has a fallback model from the other provider if its API call fails.</li>
+              <li>Each evaluator has backup models from another provider, with an automatic retry on rate limits.</li>
               <li>Malformed evaluator output is retried once; every attempt is counted in cost.</li>
-              <li>Evaluator 2&apos;s choice is verified in code; the runner-up is used only if the choice fails a check.</li>
-              <li>Execution failures fall back to the runner-up and are labelled.</li>
+              <li>Evaluator 2 can only recommend listed models that fit the context window and your cost limit.</li>
+              <li>If no model meets every requirement, the exact capability shortfall is shown.</li>
             </ul>
             <div className="rounded-lg border border-line bg-panel2 p-3 text-[12.5px]">
               <div>
-                <span className="text-ink">Billed cost</span> — what you actually pay ($0 on free tiers).
+                <span className="text-ink">RightPick cost</span> — the two evaluator calls, billed ($0 on free tiers) and at list price.
               </div>
               <div>
-                <span className="text-ink">List cost</span> — the same tokens at paid list prices.
+                <span className="text-ink">Estimated task cost</span> — the recommended model at its list price for this task.
               </div>
               <div>
-                <span className="text-ink">Baseline</span> — GPT-6.3 Astra; <i>estimated</i> unless the baseline is actually run.
+                <span className="text-ink">Baseline</span> — GPT-6.3 Astra at the same estimated tokens; always <i>estimated</i>.
               </div>
             </div>
             <p className="text-[12px]">
-              Token counts come from the providers. Output quality versus the baseline is not automatically evaluated, and RightPick
+              Token counts come from the providers. Output quality versus the baseline is not measured in the MVP, and RightPick
               does not claim it.
             </p>
           </CardBody>

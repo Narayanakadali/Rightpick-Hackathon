@@ -29,8 +29,8 @@ interface ModelsResponse {
 const PROVIDERS = ["google", "groq", "anthropic", "openai"];
 
 function Avail({ m }: { m: Model }) {
-  if (m.available) return <Badge tone="green">{m.billed_free ? "available · free tier" : "available"}</Badge>;
-  return <Badge tone="red">{m.unavailable_reason ?? "unavailable"}</Badge>;
+  if (m.available) return <Badge tone="green">{m.billed_free ? "key set · free tier" : "key set"}</Badge>;
+  return <Badge>{m.unavailable_reason ?? "no key"}</Badge>;
 }
 
 export default function ModelsPage() {
@@ -74,19 +74,23 @@ export default function ModelsPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-[15px] font-semibold">Execution models</h2>
+        <h2 className="text-[15px] font-semibold">Model catalogue ({data.models.length})</h2>
+        <p className="mb-3 mt-1 text-[12.5px] text-muted">
+          Every model can be recommended — no API key is needed for that. The key badge only matters for Phase 2, when RightPick
+          also runs the task.
+        </p>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {[...data.models]
             .sort((a, b) => PROVIDERS.indexOf(a.provider) - PROVIDERS.indexOf(b.provider))
             .map((m) => (
-              <Card key={m.id} className={m.available ? "" : "opacity-60"}>
+              <Card key={m.id}>
                 <CardBody className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="text-[14px] font-medium text-ink">{m.name}</div>
                       <div className="font-mono text-[11px] text-muted">{m.id}</div>
                     </div>
-                    <Badge tone={m.tier === "high-capability" ? "violet" : m.tier === "mid" ? "blue" : "neutral"}>{m.tier}</Badge>
+                    <Badge tone={m.tier === "frontier" || m.tier === "high-capability" ? "violet" : m.tier === "mid" ? "blue" : "neutral"}>{m.tier}</Badge>
                   </div>
                   <p className="text-[12.5px] leading-relaxed text-muted">{m.strengths}</p>
                   <div className="flex items-center justify-between font-mono text-[12px] tabular-nums text-muted">

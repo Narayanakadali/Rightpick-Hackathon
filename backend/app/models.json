@@ -8,7 +8,8 @@
       "google": "https://ai.google.dev/gemini-api/docs/pricing",
       "groq": "https://console.groq.com/docs/models"
     },
-    "capability_note": "capability ratings (0-10, same six dimensions as Evaluator 1's factors) are RightPick assumptions used to check fit, not provider-published figures"
+    "capability_note": "capability ratings (0-10, same six dimensions as Evaluator 1's factors) are RightPick assumptions used to check fit, not provider-published figures",
+    "catalogue_note": "Every model here has an ID and price verified from the provider's official pages on the date above. Recommendations need no API key for the recommended model."
   },
   "evaluators": {
     "task_analyst": {
@@ -112,7 +113,7 @@
       "strengths": "Fast, capable general model for everyday coding, reasoning and agentic workflows. 1M shared context.",
       "enabled": true,
       "capabilities": {
-        "reasoning": 8,
+        "reasoning": 9,
         "knowledge": 8,
         "accuracy": 8,
         "multi_step": 8,
@@ -250,7 +251,7 @@
       "id": "gemini-4-carbon",
       "name": "Gemini 4 Carbon",
       "provider": "google",
-      "tier": "high-capability",
+      "tier": "frontier",
       "input_price": 4.0,
       "output_price": 20.0,
       "context_window": 1000000,
@@ -266,6 +267,133 @@
         "generation": 9,
         "context": 10
       }
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "name": "Claude Sonnet 5.5",
+      "provider": "anthropic",
+      "tier": "mid",
+      "input_price": 2.0,
+      "output_price": 10.0,
+      "context_window": 1000000,
+      "max_output_tokens": 16384,
+      "free_tier": false,
+      "strengths": "Balanced Claude model: strong coding, analysis and writing at a mid price.",
+      "capabilities": {
+        "reasoning": 9,
+        "knowledge": 9,
+        "accuracy": 9,
+        "multi_step": 9,
+        "generation": 9,
+        "context": 9
+      },
+      "enabled": true
+    },
+    {
+      "id": "claude-fable-5-2",
+      "name": "Claude Fable 5.2",
+      "provider": "anthropic",
+      "tier": "frontier",
+      "input_price": 8.0,
+      "output_price": 40.0,
+      "context_window": 1000000,
+      "max_output_tokens": 16384,
+      "free_tier": false,
+      "strengths": "Anthropic's most capable public model. Hardest reasoning, research-level and long agentic tasks.",
+      "capabilities": {
+        "reasoning": 10,
+        "knowledge": 10,
+        "accuracy": 10,
+        "multi_step": 10,
+        "generation": 10,
+        "context": 10
+      },
+      "enabled": true
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "name": "GPT-6.1 Terra",
+      "provider": "openai",
+      "tier": "mid",
+      "input_price": 1.0,
+      "output_price": 5.0,
+      "context_window": 272000,
+      "max_output_tokens": 16384,
+      "free_tier": false,
+      "strengths": "OpenAI mid-tier model: solid general reasoning, coding and writing at moderate cost.",
+      "capabilities": {
+        "reasoning": 7,
+        "knowledge": 7,
+        "accuracy": 7,
+        "multi_step": 7,
+        "generation": 7,
+        "context": 7
+      },
+      "enabled": true
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "name": "GPT-6.2 Sol",
+      "provider": "openai",
+      "tier": "mid",
+      "input_price": 2.0,
+      "output_price": 10.0,
+      "context_window": 272000,
+      "max_output_tokens": 16384,
+      "free_tier": false,
+      "strengths": "OpenAI upper-mid model: strong reasoning and coding below flagship price.",
+      "capabilities": {
+        "reasoning": 9,
+        "knowledge": 8,
+        "accuracy": 8,
+        "multi_step": 9,
+        "generation": 8,
+        "context": 8
+      },
+      "enabled": true
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "name": "Gemini 3.8 Flash",
+      "provider": "google",
+      "tier": "mid",
+      "input_price": 0.75,
+      "output_price": 3.75,
+      "context_window": 1048576,
+      "max_output_tokens": 16384,
+      "free_tier": false,
+      "price_note": "introductory price through 2026-12-31; standard pricing from 2027-01-01",
+      "strengths": "Google's most capable Flash model: software engineering, agents, enterprise workflows, fast.",
+      "capabilities": {
+        "reasoning": 8,
+        "knowledge": 8,
+        "accuracy": 8,
+        "multi_step": 8,
+        "generation": 8,
+        "context": 9
+      },
+      "enabled": true
+    },
+    {
+      "id": "gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "provider": "google",
+      "tier": "high-capability",
+      "input_price": 3.0,
+      "output_price": 15.0,
+      "context_window": 1048576,
+      "max_output_tokens": 16384,
+      "free_tier": false,
+      "strengths": "Google upper model: complex reasoning and long-context analysis below Carbon's price.",
+      "capabilities": {
+        "reasoning": 9,
+        "knowledge": 9,
+        "accuracy": 9,
+        "multi_step": 9,
+        "generation": 9,
+        "context": 10
+      },
+      "enabled": true
     }
   ]
 }

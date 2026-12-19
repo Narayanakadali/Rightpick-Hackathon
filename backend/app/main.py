@@ -17,6 +17,7 @@ from . import db, registry
 from .engine.cost import estimate_tokens
 from .engine.executor import breakdown, execute, run_baseline
 from .engine.model_selector import select
+from .engine.recommender import recommend
 from .engine.task_analyst import EvaluatorError, analyse
 
 app = FastAPI(title="RightPick API", version="2.0.0",
@@ -97,6 +98,8 @@ async def health():
         "providers": {p: {"key_set": registry.provider_configured(p), "tier": registry.provider_tier(p)}
                       for p in registry.PROVIDER_KEY_ENV},
         "evaluators": {"evaluator_1": ev("task_analyst"), "evaluator_2": ev("model_selector")},
+        "mode": "recommend (MVP); execution is Phase 2",
+        "models_in_catalogue": len(models),
         "models_available": sum(m["available"] for m in models),
         "models_total": len(models),
         "supabase_logging": db.enabled(),
@@ -152,6 +155,58 @@ async def route(req: RouteRequest):
     })
     if not execution["success"]:
         raise HTTPException(502, {"error": execution["error"], "stage": "execution", **d})
+    return d
+
+
+class RecommendRequest(BaseModel):
+    task: str = Field(..., min_length=1, max_length=100_000)
+    max_output_tokens: int = Field(2048, ge=16)
+    max_cost_usd: float | None = Field(None, gt=0)
+    allowed_models: list[str] | None = Field(
+        None, max_length=30, description="Models you have. Omit for open mode (whole catalogue).")
+
+
+@app.post("/v1/recommend")
+async def recommend_models(req: RecommendRequest):
+    """MVP: Evaluator 1 scores the task, Evaluator 2 recommends the best model + 2 alternatives.
+    Nothing is executed, so recommended models need no API key. Execution is Phase 2 (/v1/route)."""
+    t0 = time.perf_counter()
+    allowed = None
+    if req.allowed_models:
+        known = {m["id"] for m in registry.all_models()}
+        allowed = {m for m in req.allowed_models if m in known}
+        if not allowed:
+            raise HTTPException(422, {"error": "None of the selected models is in the catalogue.", "stage": "model_selection"})
+    try:
+        e1 = await analyse(req.task)
+    except EvaluatorError as e:
+        _fail(503, e, {"attempts": e.attempts})
+    est_in = estimate_tokens(req.task)
+    est_out = min(e1["assessment"]["expected_output_tokens"], req.max_output_tokens)
+    try:
+        e2 = await recommend(req.task, e1, est_in, est_out, req.max_cost_usd, allowed)
+    except EvaluatorError as e:
+        _fail(503, e, {"attempts": e.attempts, "evaluator_1": e1})
+    billed = round(e1["cost"]["billed_cost_usd"] + e2["cost"]["billed_cost_usd"], 8)
+    listed = round(e1["cost"]["list_cost_usd"] + e2["cost"]["list_cost_usd"], 8)
+    d = {
+        "mock": registry.mock_mode(), "mode": e2["mode"],
+        "evaluator_1": e1, "evaluator_2": e2,
+        "token_estimate": {"input_tokens": est_in, "output_tokens": est_out, "type": "estimated"},
+        "decision_latency_ms": round((time.perf_counter() - t0) * 1000),
+        "cost": {"evaluator_1": e1["cost"], "evaluator_2": e2["cost"],
+                 "total_billed_cost_usd": billed, "total_list_cost_usd": listed,
+                 "note": "RightPick's own cost for this recommendation (the two evaluator calls)."},
+    }
+    a = e1["assessment"]
+    d["logged"] = await db.log_request({
+        "task": req.task[:2000], "mock": d["mock"], "complexity_score": a["complexity_score"], "domain": a["domain"],
+        "evaluator_1_model": e1["evaluator"]["model_id"], "evaluator_2_model": e2["evaluator"]["model_id"],
+        "selected_model": e2["best_model"]["model_id"], "success": True,
+        "input_tokens": est_in, "output_tokens": est_out,
+        "total_billed_cost_usd": billed, "total_list_cost_usd": listed,
+        "baseline_cost_usd": e2["estimate"]["baseline_est_cost_usd"], "baseline_cost_type": "estimated",
+    })
     return d
 
 

@@ -42,10 +42,10 @@ const MATH_W = [0.4, 0.1, 0.3, 0.15, 0.0, 0.05];
 const EX = [8, 6, 9, 6, 4, 1];
 
 const MODELS = [
-  { p: "Google", items: [["Gemini 3.5 Flash-Lite", "low-cost", true], ["Gemini 4 Hydrogen", "mid", true], ["Gemini 4 Carbon", "high-capability", false]] },
-  { p: "Groq (open-weight)", items: [["GPT-OSS 20B", "low-cost", true], ["GPT-OSS 120B", "mid", true]] },
-  { p: "Anthropic", items: [["Claude Haiku 5.5", "low-cost", false], ["Claude Opus 5.5", "high-capability", false]] },
-  { p: "OpenAI", items: [["GPT-6 Luna", "low-cost", false], ["GPT-6.3 Astra", "high-capability", false]] },
+  { p: "Anthropic", items: [["Claude Haiku 5.5", "low-cost"], ["Claude Sonnet 5.5", "mid"], ["Claude Opus 5.5", "high-capability"], ["Claude Fable 5.2", "frontier"]] },
+  { p: "OpenAI", items: [["GPT-6 Luna", "low-cost"], ["GPT-6.1 Terra", "mid"], ["GPT-6.2 Sol", "mid"], ["GPT-6.3 Astra", "high-capability"]] },
+  { p: "Google", items: [["Gemini 3.5 Flash-Lite", "low-cost"], ["Gemini 3.8 Flash", "mid"], ["Gemini 4 Hydrogen", "mid"], ["Gemini 4 Neon", "high-capability"], ["Gemini 4 Carbon", "frontier"]] },
+  { p: "Groq (open-weight)", items: [["GPT-OSS 20B", "low-cost"], ["GPT-OSS 120B", "mid"]] },
 ] as const;
 
 /* ---------- page ---------- */
@@ -65,19 +65,19 @@ export default function Landing() {
           </h1>
           <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-muted md:text-[18px]">
             RightPick is an API layer between your application and AI providers. Two AI evaluators understand each task,
-            score its real complexity and choose the model that can do it well at the lowest cost — then RightPick runs it and
-            reports exactly what it cost.
+            score its real complexity and recommend the model that can do it well at the lowest cost — plus two suitable
+            alternatives. No API key is needed for the models it recommends.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/playground" className="rounded-lg bg-gradient-to-r from-accent to-violet px-5 py-3 text-[14px] font-semibold text-white hover:opacity-90">
-              Try the live playground →
+              Try it live →
             </Link>
             <a href="#problem" className="rounded-lg border border-line px-5 py-3 text-[14px] font-medium text-ink hover:bg-white/5">
               Read the idea ↓
             </a>
           </div>
           <div className="mt-14 grid max-w-3xl grid-cols-2 gap-6 md:grid-cols-4">
-            {[["2", "AI evaluators"], ["6", "complexity factors"], ["9", "model slots"], ["4", "providers"]].map(([v, l]) => (
+            {[["2", "AI evaluators"], ["6", "complexity factors"], ["15", "verified models"], ["4", "providers"]].map(([v, l]) => (
               <div key={l}>
                 <div className="font-mono text-3xl font-semibold text-ink">{v}</div>
                 <div className="mt-1 text-[13px] text-muted">{l}</div>
@@ -110,8 +110,8 @@ export default function Landing() {
       </Section>
 
       {/* 3. SOLUTION */}
-      <Section id="solution" n="02" kicker="The solution" alt title="One API call. RightPick decides which model runs it."
-        lead="Developers send tasks to RightPick instead of a fixed model. RightPick analyses the task, chooses the best-fit model across providers, executes it and returns the answer with full cost and decision details.">
+      <Section id="solution" n="02" kicker="The solution" alt title="One API call. RightPick tells you which model to use."
+        lead="Developers send the task to RightPick before calling a model. RightPick analyses it and returns the best-fit model across providers, two alternatives, the complexity score and the full reasoning. In Phase 2 RightPick will also run the task on the chosen model.">
         <div className="grid items-center gap-4 md:grid-cols-[1fr_auto_1.3fr_auto_1fr]">
           <Box className="text-center">
             <div className="text-[13px] text-muted">Your app</div>
@@ -121,29 +121,29 @@ export default function Landing() {
           <div className="rounded-xl border border-accent/40 bg-accent/[0.07] p-5 text-center">
             <div className="text-[15px] font-semibold text-ink">RightPick</div>
             <div className="mt-2 flex flex-wrap justify-center gap-1.5 text-[12px]">
-              {["Evaluator 1", "Evaluator 2", "Guardrails", "Execution", "Cost report"].map((s) => (
+              {["Evaluator 1", "Evaluator 2", "Fit check", "Recommendation"].map((s) => (
                 <span key={s} className="rounded-md border border-line bg-panel px-2 py-0.5 text-muted">{s}</span>
               ))}
             </div>
           </div>
           <div className="hidden text-2xl text-muted md:block">→</div>
           <Box className="text-center">
-            <div className="text-[13px] text-muted">Best-fit model</div>
+            <div className="text-[13px] text-muted">Best model + 2 alternatives</div>
             <div className="mt-1 text-[13px] text-ink">Google · Groq · Anthropic · OpenAI</div>
           </Box>
         </div>
       </Section>
 
       {/* 4. WORKFLOW */}
-      <Section id="workflow" n="03" kicker="Workflow" title="From task to answer in six steps.">
+      <Section id="workflow" n="03" kicker="Workflow" title="From task to recommendation in five steps.">
         <ol className="grid gap-3 md:grid-cols-3">
           {[
             ["Task received", "Your app sends the task. Nothing runs yet."],
             ["Evaluator 1 analyses", "Understands the task, splits it into subtasks, rates six factors, gives a 0–100 complexity score."],
             ["Evaluator 2 selects", "Reads that assessment and the task, weighs every available model, picks the best fit and a runner-up."],
-            ["Guardrails verify", "Code checks the pick is available, fits its context window and stays within your cost limit."],
-            ["Model executes", "The task runs on the chosen model; if it fails, the runner-up runs and it is labelled."],
-            ["Answer + cost report", "Response, provider-reported tokens, and the cost of every step versus a baseline."],
+            ["Fit check verifies", "Code checks the pick meets the requirements, fits the context window and your cost limit."],
+            ["Recommendation", "Best model + two alternatives, complexity score, reasoning and estimated cost versus a baseline."],
+            ["Phase 2 · Run it", "Coming next: RightPick runs the task on the chosen model and reports the actual cost."],
           ].map(([t, b], i) => (
             <li key={t} className="rounded-xl border border-line bg-panel p-5">
               <div className="flex items-center gap-3">
@@ -218,7 +218,7 @@ export default function Landing() {
             <p className="mt-2 text-[13.5px] text-muted">Frontier prices for a simple task. Works, but wastes money.</p>
           </div>
         </div>
-        <p className="mt-6 text-[13.5px] text-muted">Code first runs a fit check: it compares each model&apos;s capability ratings with Evaluator 1&apos;s six factor ratings and marks the cheapest model that meets every requirement as the default. Evaluator 2 can only choose something more expensive by stating a concrete reason — otherwise the default is used. That keeps simple tasks on cheap models and stops any evaluator from favouring itself.</p>
+        <p className="mt-6 text-[13.5px] text-muted">Code first runs a fit check: it compares each model&apos;s capability ratings with Evaluator 1&apos;s six factor ratings and marks the cheapest model that meets every requirement as the default. Evaluator 2 can only recommend something more expensive by stating a concrete reason — otherwise the default is used. It also names two alternatives, preferably from other providers. That keeps simple tasks on cheap models and stops any evaluator from favouring itself.</p>
       </Section>
 
       {/* 8. RELIABILITY */}
@@ -226,10 +226,10 @@ export default function Landing() {
         lead="The AI makes the decision; code makes sure it is safe to act on. Every fallback is reported, never hidden.">
         <div className="grid gap-3 md:grid-cols-2">
           {[
-            ["Verified choice", "Evaluator 2's pick must be a known model with an API key set, fit its context window and stay under the user's cost limit."],
-            ["Runner-up", "If the pick fails a check or its API call fails, the runner-up is used — and the response says so."],
-            ["Evaluator fallbacks", "Each evaluator has a backup model from the other provider if its primary is unavailable."],
-            ["No guessing", "If no valid model remains, RightPick reports a clear error instead of running an unsuitable model."],
+            ["Verified choice", "Evaluator 2 can only recommend models from the verified catalogue (or the ones you have), that fit the context window and your cost limit."],
+            ["Unexplained upgrades rejected", "Recommending a pricier model than needed requires a reason; otherwise the cheapest qualifying model is recommended."],
+            ["Evaluator fallbacks", "Each evaluator has backup models from another provider, with automatic retry on rate limits."],
+            ["Honest gaps", "If no model meets every requirement, RightPick says so and shows the exact capability shortfall."],
           ].map(([t, b]) => (
             <Box key={t}>
               <div className="text-[15px] font-medium text-ink">{t}</div>
@@ -240,70 +240,65 @@ export default function Landing() {
       </Section>
 
       {/* 9. MODELS */}
-      <Section id="models" n="08" kicker="Model catalogue" alt title="Four providers, nine model slots, one registry."
-        lead="All models live in one configurable registry with verified IDs and prices. Add or remove a model without touching the routing engine. The MVP runs on free tiers; paid slots switch on when their API keys are added.">
+      <Section id="models" n="08" kicker="Model catalogue" alt title="Four providers, fifteen verified models, one registry."
+        lead="All models live in one configurable registry with IDs and prices verified from the providers' official pages. Add or remove a model without touching the engine. Recommending a model needs no API key for it.">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {MODELS.map((g) => (
             <Box key={g.p}>
               <div className="text-[14px] font-semibold text-ink">{g.p}</div>
               <div className="mt-3 space-y-2">
-                {g.items.map(([name, tier, live]) => (
+                {g.items.map(([name, tier]) => (
                   <div key={name} className="flex items-center justify-between gap-2">
-                    <div>
-                      <div className="text-[13px] text-ink">{name}</div>
-                      <div className="text-[11.5px] text-muted">{tier}</div>
-                    </div>
-                    <span className={`rounded-md border px-1.5 py-0.5 text-[10.5px] ${live ? "border-ok/30 bg-ok/10 text-ok" : "border-line text-muted"}`}>
-                      {live ? "live · free" : "add key"}
-                    </span>
+                    <div className="text-[13px] text-ink">{name}</div>
+                    <div className="text-[11.5px] text-muted">{tier}</div>
                   </div>
                 ))}
               </div>
             </Box>
           ))}
         </div>
-        <Link href="/models" className="mt-6 inline-block text-[14px] text-accent hover:underline">See live availability and prices →</Link>
+        <Link href="/models" className="mt-6 inline-block text-[14px] text-accent hover:underline">See every model with prices and ratings →</Link>
       </Section>
 
       {/* 10. COSTS */}
       <Section id="costs" n="09" kicker="Cost transparency" title="Honest numbers, clearly labelled."
-        lead="Cost optimisation only matters if the numbers are real. RightPick separates what you pay from what it would cost, and never claims quality it has not measured.">
+        lead="Cost optimisation only matters if the numbers are real. RightPick shows its own cost, labels every estimate, and never claims quality it has not measured.">
         <div className="grid gap-3 md:grid-cols-3">
           <Box>
-            <div className="text-[15px] font-medium text-ink">Billed cost</div>
-            <p className="mt-1.5 text-[13.5px] text-muted">What you actually pay — $0 on free tiers. Includes both evaluator calls, not just execution.</p>
+            <div className="text-[15px] font-medium text-ink">RightPick&apos;s cost</div>
+            <p className="mt-1.5 text-[13.5px] text-muted">The two evaluator calls — billed ($0 on free tiers) and at list price.</p>
           </Box>
           <Box>
-            <div className="text-[15px] font-medium text-ink">List cost</div>
-            <p className="mt-1.5 text-[13.5px] text-muted">The same provider-reported tokens at paid list prices — what this routing would cost in production.</p>
+            <div className="text-[15px] font-medium text-ink">Estimated task cost</div>
+            <p className="mt-1.5 text-[13.5px] text-muted">The recommended model&apos;s estimated cost for this task, at its verified list price.</p>
           </Box>
           <Box>
             <div className="text-[15px] font-medium text-ink">Baseline</div>
-            <p className="mt-1.5 text-[13.5px] text-muted">GPT-6.3 Astra. Labelled <i>estimated</i> unless the baseline is actually run on the same task.</p>
+            <p className="mt-1.5 text-[13.5px] text-muted">GPT-6.3 Astra at the same estimated tokens — always labelled <i>estimated</i> until Phase 2 measures real runs.</p>
           </Box>
         </div>
         <p className="mt-6 max-w-3xl text-[13.5px] text-muted">
-          Two evaluator calls are a fixed overhead per request, so savings grow with the size of the task. Output quality versus the baseline is not automatically evaluated — RightPick does not claim it.
+          The two evaluator calls are a fixed overhead per request, so savings grow with the size of the task. Output quality versus the baseline is not measured in the MVP — RightPick does not claim it.
         </p>
       </Section>
 
       {/* 11. DEVELOPERS */}
       <Section id="api" n="10" kicker="For developers" alt title="Drop-in API. One endpoint."
-        lead="Send a task, get the answer plus the full decision: assessment, chosen model, reasoning, tokens and costs. Use /v1/evaluate for a dry run without execution.">
+        lead="Send a task, get the best model, two alternatives, the complexity score and the full reasoning. Pass allowed_models to choose only among the models you have.">
         <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
           <pre className="overflow-x-auto rounded-xl border border-line bg-[#05080f] p-5 font-mono text-[12.5px] leading-relaxed text-ink">
-{`curl -X POST ${API_URL}/v1/route \\
+{`curl -X POST ${API_URL}/v1/recommend \\
   -H "Content-Type: application/json" \\
   -d '{
     "task": "Summarise this contract clause...",
-    "max_output_tokens": 1024,
+    "allowed_models": ["claude-haiku-5-5", "gpt-6.2-sol"],
     "max_cost_usd": 0.01
   }'`}
           </pre>
           <div className="space-y-2 font-mono text-[13px]">
             {[
-              ["POST", "/v1/route", "full pipeline + cost report"],
-              ["POST", "/v1/evaluate", "decision only, no execution"],
+              ["POST", "/v1/recommend", "best model + 2 alternatives"],
+              ["POST", "/v1/route", "Phase 2: also runs the task"],
               ["GET", "/v1/models", "evaluators + model catalogue"],
               ["GET", "/health", "providers and availability"],
             ].map(([m, p, d]) => (
@@ -323,7 +318,7 @@ export default function Landing() {
         <div className="mx-auto w-full max-w-6xl px-5 py-24 text-center">
           <h2 className="text-3xl font-semibold tracking-tight md:text-5xl">See it decide, live.</h2>
           <p className="mx-auto mt-4 max-w-xl text-[16px] text-muted">
-            Type any task and watch both evaluators reason about it, the model they choose, the answer, and what it cost.
+            Type any task and watch both evaluators reason about it, score it, and recommend the right model and two alternatives.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/playground" className="rounded-lg bg-gradient-to-r from-accent to-violet px-6 py-3 text-[14px] font-semibold text-white hover:opacity-90">

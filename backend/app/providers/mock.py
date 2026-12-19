@@ -40,6 +40,12 @@ def mock_call(model: dict, prompt: str, system: str | None) -> ProviderResult:
     s = system or ""
     if "EVALUATOR 1" in s:
         text = json.dumps(_E1)
+    elif "EVALUATOR 2" in s and "best_model_id" in s:
+        text = json.dumps({"best_model_id": "openai/gpt-oss-20b", "fit_reasoning": "[MOCK] Fixed mock recommendation.",
+                           "cost_reasoning": "[MOCK] n/a", "upgrade_reason": "",
+                           "alternatives": [{"model_id": "claude-haiku-5-5", "reason": "[MOCK]"},
+                                            {"model_id": "gemini-3.5-flash-lite", "reason": "[MOCK]"}],
+                           "confidence": "low"})
     elif "EVALUATOR 2" in s:
         text = json.dumps(_E2)
     else:
