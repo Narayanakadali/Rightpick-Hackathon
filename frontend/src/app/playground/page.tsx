@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ModelPicker } from "@/components/ModelPicker";
 import { CostPanel, Evaluator1Panel, Evaluator2Panel, ExecutionPanel } from "@/components/Pipeline";
 import { Badge, Card, CardBody, Spinner, cn } from "@/components/ui";
 import type { ApiError, RouteResult } from "@/lib/api";
@@ -17,12 +18,13 @@ export default function PlaygroundPage() {
   const [task, setTask] = useState("");
   const [maxCost, setMaxCost] = useState("");
   const [baseline, setBaseline] = useState(false);
+  const [allowed, setAllowed] = useState<string[]>([]);
   const [busy, setBusy] = useState<null | "evaluate" | "route">(null);
   const [result, setResult] = useState<RouteResult | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
 
   async function run(mode: "evaluate" | "route") {
-    if (!task.trim() || busy) return;
+    if (!task.trim() || busy || allowed.length === 0) return;
     setBusy(mode);
     setResult(null);
     setError(null);
@@ -30,6 +32,7 @@ export default function PlaygroundPage() {
       task,
       max_cost_usd: maxCost ? Number(maxCost) : null,
       compare_baseline: mode === "route" && baseline,
+      allowed_models: allowed,
     });
     setResult(data);
     setError(error);
@@ -68,6 +71,7 @@ export default function PlaygroundPage() {
               </button>
             ))}
           </div>
+          <ModelPicker selected={allowed} onChange={setAllowed} />
           <div className="flex flex-wrap items-center gap-4 border-t border-line pt-3">
             <label className="flex items-center gap-2 text-[12.5px] text-muted">
               Max cost (USD, optional)
@@ -82,17 +86,18 @@ export default function PlaygroundPage() {
               <input type="checkbox" checked={baseline} onChange={(e) => setBaseline(e.target.checked)} className="accent-accent" />
               Also run baseline model
             </label>
+            {allowed.length === 0 && <span className="text-[12px] text-warn">Select at least one model</span>}
             <div className="ml-auto flex gap-2">
               <button
                 onClick={() => run("evaluate")}
-                disabled={!task.trim() || !!busy}
+                disabled={!task.trim() || !!busy || allowed.length === 0}
                 className="flex items-center gap-2 rounded-lg border border-line px-4 py-2 text-[13px] font-medium text-ink hover:bg-white/5 disabled:opacity-40"
               >
                 {busy === "evaluate" && <Spinner />} Evaluate only
               </button>
               <button
                 onClick={() => run("route")}
-                disabled={!task.trim() || !!busy}
+                disabled={!task.trim() || !!busy || allowed.length === 0}
                 className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-accent to-violet px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-40"
               >
                 {busy === "route" && <Spinner />} Route &amp; run

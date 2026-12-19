@@ -151,6 +151,7 @@ export interface RouteRequest {
   max_output_tokens?: number;
   max_cost_usd?: number | null;
   compare_baseline?: boolean;
+  allowed_models?: string[] | null;
 }
 
 /** Calls the API. On HTTP errors, returns any partial pipeline data the backend included. */

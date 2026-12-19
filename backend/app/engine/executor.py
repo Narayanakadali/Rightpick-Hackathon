@@ -24,7 +24,8 @@ async def execute(task: str, selection: dict, max_out: int, system: str | None =
     """Try the final model; on API failure try Evaluator 2's runner-up (if valid). Always reported."""
     order = [selection["final_model"]["model_id"]]
     runner = selection["decision"].get("runner_up_model_id")
-    if runner and runner not in order:
+    allowed = selection.get("allowed_models")
+    if runner and runner not in order and (allowed is None or runner in allowed):
         order.append(runner)
     failures = []
     for mid in order:

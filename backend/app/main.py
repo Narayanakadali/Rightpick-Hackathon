@@ -48,6 +48,8 @@ class RouteRequest(BaseModel):
     system: str | None = Field(None, max_length=10_000)
     max_output_tokens: int = Field(2048, ge=16)
     max_cost_usd: float | None = Field(None, gt=0)
+    allowed_models: list[str] | None = Field(None, max_length=20,
+                                             description="Only route among these model IDs (the ones you have access to)")
     compare_baseline: bool = False
 
 
@@ -57,6 +59,13 @@ def _fail(status: int, err: EvaluatorError, extra: dict | None = None):
 
 async def _decide(req: RouteRequest) -> dict:
     t0 = time.perf_counter()
+    allowed = None
+    if req.allowed_models:
+        allowed = set(req.allowed_models)
+        usable = [m["id"] for m in registry.available_models() if m["id"] in allowed]
+        if not usable:  # fail before spending evaluator calls
+            raise HTTPException(422, {"error": "None of the selected models is available. Select at least one "
+                                               "model that shows as available.", "stage": "model_selection"})
     try:
         e1 = await analyse(req.task)
     except EvaluatorError as e:
@@ -64,7 +73,7 @@ async def _decide(req: RouteRequest) -> dict:
     est_in = estimate_tokens(req.task + (req.system or ""))
     est_out = min(e1["assessment"]["expected_output_tokens"], req.max_output_tokens, MAX_OUTPUT_CAP)
     try:
-        e2 = await select(req.task, e1, est_in, est_out, req.max_cost_usd)
+        e2 = await select(req.task, e1, est_in, est_out, req.max_cost_usd, allowed)
     except EvaluatorError as e:
         _fail(503, e, {"attempts": e.attempts, "evaluator_1": e1})
     return {
