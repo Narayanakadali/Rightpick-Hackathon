@@ -13,7 +13,10 @@ def enabled() -> bool:
 
 
 def _headers():
-    return {"apikey": KEY, "Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
+    h = {"apikey": KEY, "Content-Type": "application/json"}
+    if KEY.startswith("eyJ"):  # legacy JWT service_role key; new sb_secret_ keys go in apikey only
+        h["Authorization"] = f"Bearer {KEY}"
+    return h
 
 
 async def log_request(row: dict) -> bool:
